@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار التفوق | أسلوب التفضيل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #6c5ce7; /* Purple */ --secondary: #2d3436; --accent: #fdcb6e; --bg: #f9f9f9; --text: #2d3436; --white: #ffffff; --success: #00b894; --error: #d63031; }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; border-top: 5px solid var(--primary); }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.6rem; font-weight: 700; }
+        header p { color: #636e72; font-size: 1rem; margin-top: 5px; }
+        
+        .btn { background: linear-gradient(45deg, var(--primary), #a29bfe); color: white; border: none; padding: 12px 30px; font-size: 1.1rem; border-radius: 50px; cursor: pointer; font-family: 'Cairo', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; text-align: right; color: var(--secondary); line-height: 1.6; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #dfe6e9; padding: 15px; border-radius: 12px; cursor: pointer; text-align: right; transition: 0.3s; font-weight: 500; color: #555; font-size: 1rem; position: relative; font-family: 'Cairo', sans-serif; }
+        .option-btn:hover { background: #f0f3f5; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        .explanation-box { display: none; background: #fff8e1; border-right: 5px solid var(--accent); padding: 15px; margin-top: 20px; text-align: right; border-radius: 8px; font-size: 1rem; line-height: 1.6; color: #555; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f1f2f6; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; display: flex; align-items: center; gap: 5px; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>تعليم في الصميم 🎓</h1>
+            <p>طريقك إلى التفوق | أ/ عبير محمد</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3413/3413535.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--primary);">اختبار التقييم</h3>
+        <p>30 سؤال | تحدي الأبطال</p>
+        <button class="btn" onclick="startQuiz()">ابدأ الاختبار</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong style="color:var(--primary);">💡 أ/ عبير بتوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">السؤال التالي ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>نتيجة الاختبار</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:#2d3436; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">طالب مجتهد</div>
+        
+        <div class="contact-card">
+            <strong>👩‍🏫 ابعتي نتيجتك لـ أ/ عبير للمتابعة:</strong>
+            <p style="margin:5px 0 10px 0; direction:ltr;">01080364315</p>
+            <div class="social-btns">
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">إرسال واتساب 💬</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">إعادة المحاولة 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Ms. Abeer Mohamed</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // DATA EXTRACTED FROM: أسلوب التفضيل.pdf
+    // ==========================================
+    const quizTitle = "أسلوب التفضيل"; 
+
+    const mcqQuestions = [
+        { 
+           question: "اسم مشتق يدل على أن شيئين اشتركا في صفة وزاد أحدهما على الآخر يسمى:", 
+           options: ["اسم الفاعل", "اسم التفضيل", "صيغة المبالغة", "اسم المفعول"], 
+           correct: 1, 
+           explanation: "ده تعريف اسم التفضيل بالنص، اتنين اشتركوا في صفة بس واحد زاد عن التاني. زي: الطائرة أسرع من القطار. [ص: 2]" 
+        },
+        { 
+           question: "يصاغ اسم التفضيل غالباً على وزن:", 
+           options: ["فَاعِل", "مَفْعُول", "أَفْعَل", "فَعِيل"], 
+           correct: 2, 
+           explanation: "اسم التفضيل بييجي دايماً على وزن (أفعل) للمذكر زي أكبر، أصغر، أحسن. [ص: 2]" 
+        },
+        { 
+           question: "في جملة 'الطائرة أسرع من القطار'، المفضل هو:", 
+           options: ["الطائرة", "أسرع", "القطار", "ضمير مستتر"], 
+           correct: 0, 
+           explanation: "المفضل هو اللي زاد في الصفة، وهنا الطائرة هي اللي أسرع، يبقى هي المفضل. [ص: 2]" 
+        },
+        { 
+           question: "الفعل الذي يصاغ منه اسم التفضيل مباشرة يجب أن يكون:", 
+           options: ["رباعياً", "خماسياً", "ثلاثياً", "سداسياً"], 
+           correct: 2, 
+           explanation: "عشان نجيب اسم التفضيل مباشرة لازم الفعل يكون ثلاثي (3 حروف بس) زي كبر -> أكبر. [ص: 3]" 
+        },
+        { 
+           question: "أي من الأفعال التالية لا يصاغ منه اسم التفضيل لأنه 'غير قابل للتفاوت'؟", 
+           options: ["عَلِمَ", "مَاتَ", "كَبُرَ", "جَمُلَ"], 
+           correct: 1, 
+           explanation: "الفعل (مات) وفني وهلك دي أفعال غير قابلة للتفاوت، يعني مفيش حد بيموت أكتر من حد، الموت واحد! [ص: 3]" 
+        },
+        { 
+           question: "الفعل 'بئس' لا يصاغ منه اسم التفضيل لأنه:", 
+           options: ["ناقص", "جامد", "منفي", "غير قابل للتفاوت"], 
+           correct: 1, 
+           explanation: "الأفعال (نعم، بئس، عسى، ليس، حبذا) دي أفعال جامدة، يعني مبيجيش منها مضارع ولا أمر، فمينفعش نصيغ منها التفضيل. [ص: 3]" 
+        },
+        { 
+           question: "لا يصاغ اسم التفضيل مباشرة من الفعل 'كان' لأنه:", 
+           options: ["منفي", "مبني للمجهول", "فعل ناقص", "غير ثلاثي"], 
+           correct: 2, 
+           explanation: "كان وأخواتها أفعال ناقصة (مش تامة)، وعشان كده مينفعش نجيب منها اسم التفضيل بطريقة مباشرة. [ص: 3]" 
+        },
+        { 
+           question: "إذا كان الفعل دالاً على لون (زي حَمُرَ)، كيف نأتي باسم التفضيل منه؟", 
+           options: ["أحمر", "أشد حمرةً", "أحمر من", "لا يصاغ منه أبداً"], 
+           correct: 1, 
+           explanation: "الألوان والعيوب مينفعش تيجي مباشرة (لأن الوصف منها أفعل فعلاء)، فلازم نجيب فعل مساعد زي (أشد) + المصدر (حمرةً). [ص: 4]" 
+        },
+        { 
+           question: "عند صياغة اسم التفضيل من الفعل المنفي (مثل: لا يهمل)، نستخدم:", 
+           options: ["المصدر الصريح", "المصدر المؤول", "اسم الفاعل", "اسم المفعول"], 
+           correct: 1, 
+           explanation: "لما الفعل يكون منفي أو مبني للمجهول، بنجيب فعل مساعد + المصدر المؤول (أن + الفعل المضارع). زي: أولى ألا يهمل. [ص: 4]" 
+        },
+        { 
+           question: "في جملة 'المجتهد أولى أن يُكافأ'، الفعل 'يُكافأ' جاء مبنياً للمجهول، لذا استخدمنا:", 
+           options: ["مصدراً صريحاً", "مصدراً مؤولاً", "اسم تفضيل مباشر", "لا شيء مما سبق"], 
+           correct: 1, 
+           explanation: "عشان الفعل (يُكافأ) مبني للمجهول، استخدمنا المصدر المؤول (أن + الفعل) بعد اسم التفضيل المساعد (أولى). [ص: 4]" 
+        },
+        { 
+           question: "أي الجمل التالية صحيحة نحوياً للتفضيل من الفعل 'ازدحم' (غير ثلاثي)؟", 
+           options: ["القاهرة أزحم من الإسكندرية", "القاهرة أشد ازدحاماً من الإسكندرية", "القاهرة ازدحاماً من الإسكندرية", "القاهرة زاحمة عن الإسكندرية"], 
+           correct: 1, 
+           explanation: "الفعل ازدحم غير ثلاثي، فبنجيب فعل مساعد (أكثر/أشد) + المصدر الصريح منصوب (ازدحاماً). [ص: 4]" 
+        },
+        { 
+           question: "الاسم النكرة المنصوب الواقع بعد اسم التفضيل (مثل: أحمد أفضل خُلقاً) يعرب:", 
+           options: ["مضاف إليه", "حال", "تمييز", "نعت"], 
+           correct: 2, 
+           explanation: "لو الكلمة نكرة ومنصوبة وجت بعد اسم التفضيل بتميزه، بتعرب تمييز منصوب (زي: خلقاً، علماً، أدباً). [ص: 5]" 
+        },
+        { 
+           question: "في جملة 'مصر أعظم دولة'، كلمة 'دولة' تعرب:", 
+           options: ["تمييزاً منصوباً", "مضافاً إليه مجروراً", "خبراً مرفوعاً", "فاعلاً"], 
+           correct: 1, 
+           explanation: "هنا كلمة (دولة) ينفع نقارنها بـ (مصر) وتعتبر جزء من جنسها، ومفيش تنوين نصب، يبقى تعرب مضاف إليه مجرور. [ص: 5]" 
+        },
+        { 
+           question: "أي الكلمات التالية تأتي كاسم تفضيل بغير همزة (حذفت همزتها)؟", 
+           options: ["أكبر وأصغر", "خير وشر", "أول وأخر", "أحسن وأفضل"], 
+           correct: 1, 
+           explanation: "كلمات (خير - شر - حُب) دي أسماء تفضيل وحذفت منها الهمزة لكثرة الاستعمال. زي: الصلاة خير من النوم. [ص: 6]" 
+        },
+        { 
+           question: "المؤنث من اسم التفضيل 'الأكبر' هو:", 
+           options: ["الأكبرة", "الكبيرة", "الكبرى", "الكبار"], 
+           correct: 2, 
+           explanation: "مؤنث (أفعل) هو (فُعلى)، يبقى الأكبر مؤنثها الكبرى، والأصغر الصغرى. [ص: 6]" 
+        },
+        { 
+           question: "جمع كلمة 'أفضل' هو:", 
+           options: ["فضليات", "أفاضل", "فضلاء", "مفضلون"], 
+           correct: 1, 
+           explanation: "اسم التفضيل يجمع جمع تكسير، فأفضل جمعها أفاضل، وأكبر أكابر. [ص: 6]" 
+        },
+        { 
+           question: "'الربيع أكثر جمالاً من الخريف'. المفضل عليه في الجملة هو:", 
+           options: ["الربيع", "أكثر", "جمالاً", "الخريف"], 
+           correct: 3, 
+           explanation: "المفضل عليه هو الطرف التاني اللي بنقارن بيه ويكون أقل في الصفة، وهنا هو (الخريف). [ص: 8]" 
+        },
+        { 
+           question: "في الآية: {وَكَانَ الْإِنسَانُ أَكْثَرَ شَيْءٍ جَدَلًا}، إعراب كلمة 'أكثر':", 
+           options: ["اسم كان", "خبر كان", "حال", "تمييز"], 
+           correct: 1, 
+           explanation: "كان الإنسان (اسم كان) ماله؟ أكثر (خبر كان منصوب بالفتحة). اسم التفضيل بيعرب حسب موقعه. [ص: 10]" 
+        },
+        { 
+           question: "في نفس الآية: {أَكْثَرَ شَيْءٍ جَدَلًا}، إعراب كلمة 'جدلاً':", 
+           options: ["مضاف إليه", "نعت", "تمييز", "مفعول به"], 
+           correct: 2, 
+           explanation: "كلمة نكرة منصوبة جت بعد اسم التفضيل (أكثر) عشان توضح المعنى، فتعرب تمييز منصوب. [ص: 10]" 
+        },
+        { 
+           question: "أي الجمل الآتية تحتوي على خطأ نحوي؟", 
+           options: ["محمد أكرم من علي", "الورده أحمر من غيرها", "الشمس أشد سطوعاً", "أنت الأفضل"], 
+           correct: 1, 
+           explanation: "الجملة الغلط هي 'الوردة أحمر'، لأن الألوان مينفعش تيجي مباشرة. الصح: الوردة أشد حمرةً. [ص: 3-4]" 
+        },
+        { 
+           question: "اسم التفضيل من الفعل 'فَضُلَ':", 
+           options: ["فاضل", "أفضل", "فضيلة", "مفضل"], 
+           correct: 1, 
+           explanation: "الفعل ثلاثي وتام ومستوفي الشروط، فبييجي مباشرة على وزن أفعل -> أفضل. [ص: 3]" 
+        },
+        { 
+           question: "في جملة 'أنتما الأفضلان'، طابق اسم التفضيل المبتدأ في:", 
+           options: ["الإفراد", "التثنية", "الجمع", "التأنيث"], 
+           correct: 1, 
+           explanation: "اسم التفضيل هنا (الأفضلان) جه مثنى عشان يطابق المبتدأ (أنتما)، وده جائز في حالات معينة. [ص: 6]" 
+        },
+        { 
+           question: "الفعل 'لا يكذب' يُصاغ منه اسم التفضيل بقولنا:", 
+           options: ["المؤمن أكذب ألا يكذب", "المؤمن أجدر ألا يكذب", "المؤمن لا يكذب أكثر", "المؤمن كاذب"], 
+           correct: 1, 
+           explanation: "لأنه فعل منفي، بنجيب (أجدر/أحق) + المصدر المؤول (ألا يكذب). [ص: 4]" 
+        },
+        { 
+           question: "إعراب كلمة 'مكانٍ' في: 'أعز مكانٍ في الدنى سرج سابح':", 
+           options: ["تمييز", "مضاف إليه", "خبر", "فاعل"], 
+           correct: 1, 
+           explanation: "كلمة (مكان) جت بعد اسم التفضيل (أعز) وينفع تكون (أعز الأماكن)، فتعرب مضاف إليه مجرور. [ص: 10]" 
+        },
+        { 
+           question: "كلمة 'الدنيا' في اللغة العربية تعتبر:", 
+           options: ["اسم فاعل", "اسم تفضيل (مؤنث)", "صيغة مبالغة", "مصدر"], 
+           correct: 1, 
+           explanation: "الدنيا هي مؤنث (الأدنى)، وهي اسم تفضيل على وزن (فُعلى). [ص: 6]" 
+        },
+        { 
+           question: "أي الأفعال الآتية 'جامد' ولا يصاغ منه التفضيل؟", 
+           options: ["عسى", "قال", "سعى", "فهم"], 
+           correct: 0, 
+           explanation: "عسى، ليس، نعم، بئس، حبذا.. دي أفعال جامدة مبيجيش منها تفضيل أبداً. [ص: 3]" 
+        },
+        { 
+           question: "عند التفضيل من الفعل 'خَضُرَ' نقول:", 
+           options: ["الزرع أخضر من الشجر", "الزرع أخضراراً", "الزرع أكثر خضرةً", "الزرع خاضر"], 
+           correct: 2, 
+           explanation: "لأنه دال على لون، بنجيب فعل مساعد (أكثر) + المصدر الصريح (خضرةً). [ص: 4]" 
+        },
+        { 
+           question: "الجملة التي تحتوي على اسم تفضيل 'سماعي' (حذفت همزته):", 
+           options: ["المؤمن القوي خير من الضعيف", "محمد أكرم الناس", "الله أكبر", "هند صغرى البنات"], 
+           correct: 0, 
+           explanation: "كلمة (خير) هنا اسم تفضيل حذفت همزته (أصلها أخير)، وده سماعي. [ص: 6]" 
+        },
+        { 
+           question: "المصدر المؤول يتكون من:", 
+           options: ["أن + الفعل الماضي", "أن + الفعل المضارع", "ما + الفعل الماضي", "اسم الفاعل"], 
+           correct: 1, 
+           explanation: "المصدر المؤول اللي بنستخدمه في التفضيل من المنفي والمبني للمجهول هو (أن + الفعل المضارع). [ص: 4]" 
+        },
+        { 
+           question: "شرط الفعل 'تام' يعني:", 
+           options: ["ليس ناقصاً (مثل كان وأخواتها)", "ثلاثي الحروف", "ليس منفياً", "مبني للمعلوم"], 
+           correct: 0, 
+           explanation: "الفعل التام يعني مش من الأفعال الناقصة (كان وأخواتها وكاد وأخواتها). [ص: 3]" 
+        }
+    ];
+    // ==========================================
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45;
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft} ثانية`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft} ثانية`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "محتاج تركيز أكتر 📚";
+        if (percentage >= 90) rank = "عبقري (Excellent) 🌟";
+        else if (percentage >= 80) rank = "متفوق (Very Good) 👏";
+        else if (percentage >= 65) rank = "جيد (Good) 👍";
+        else if (percentage >= 50) rank = "مقبول (Pass) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `السلام عليكم مس عبير، أنا خلصت امتحان [${quizTitle}]\nالدرجة: ${percentage}% (${score}/${mcqQuestions.length})\nالتقدير: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('wa-share').href = `https://wa.me/201080364315?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
